@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>💙</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Montserrat', sans-serif;
+        }
+
+        body {
+            background-color: #000;
+            color: #fff;
+            overflow: hidden;
+            height: 100vh;
+        }
+
+        /* --- 1. TELA DE INTRODUÇÃO --- */
+        #intro-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: #000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 10;
+            transition: opacity 1s ease;
+        }
+
+        .intro-content {
+            text-align: center;
+            max-width: 90%;
+            max-height: 95vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .fade-image {
+            max-width: 280px;
+            width: 100%;
+            border-radius: 20px;
+            box-shadow: 0 0 30px rgba(255, 255, 255, 0.15);
+            opacity: 1;
+            transition: opacity 1s ease;
+        }
+
+        .text-container {
+            display: none;
+            opacity: 0;
+            transition: opacity 1s ease;
+            flex-direction: column;
+            align-items: center;
+            width: 100%;
+            max-height: 85vh;
+        }
+
+        /* Área de rolagem do texto */
+        .love-text-wrapper {
+            overflow-y: auto;
+            margin-bottom: 20px;
+            max-height: 70vh;
+            width: 100%;
+        }
+
+        /* Remove completamente a barra de rolagem visual do lado do texto */
+        .love-text-wrapper::-webkit-scrollbar {
+            display: none;
+        }
+        .love-text-wrapper {
+            -ms-overflow-style: none;  /* IE e Edge */
+            scrollbar-width: none;  /* Firefox */
+        }
+
+        .love-text {
+            font-size: 1.05rem;
+            line-height: 1.6;
+            color: #e0e0e0;
+            font-weight: 300;
+            text-align: center;
+            padding: 0 5px;
+        }
+
+        .love-text strong {
+            color: #246bfd;
+            font-weight: 600;
+        }
+
+        .btn-enter {
+            background-color: #246bfd;
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            border-radius: 30px;
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            transition: transform 0.2s, background-color 0.2s;
+            box-shadow: 0 4px 15px rgba(36, 107, 253, 0.4);
+            flex-shrink: 0;
+        }
+
+        .btn-enter:active {
+            transform: scale(0.95);
+        }
+
+        /* --- 2. PLAYER ESTILO SPOTIFY CLEAN (AZUL) --- */
+        #spotify-player {
+            display: none;
+            opacity: 0;
+            height: 100vh;
+            background: linear-gradient(180deg, #0a1f44 0%, #030a16 40%, #000000 100%);
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 20px;
+            transition: opacity 1s ease;
+        }
+
+        .player-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 5px;
+        }
+
+        .player-header i {
+            font-size: 1.4rem;
+            color: #b3b3b3;
+            cursor: pointer;
+            transition: color 0.2s;
+        }
+
+        .player-header i:active {
+            color: #fff;
+        }
+
+        .player-header span {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #b3b3b3;
+            font-weight: 600;
+            text-align: center;
+            line-height: 1.4;
+        }
+
+        .album-wrapper {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px 0;
+        }
+
+        .album-cover {
+            width: 100%;
+            max-width: 320px;
+            aspect-ratio: 1/1;
+            background-image: url('Spotify.jpg');
+            background-size: cover;
+            background-position: center;
+            border-radius: 8px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.6);
+        }
+
+        .track-info-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            padding: 0 10px;
+        }
+
+        .track-details .track-title {
+            font-size: 1.4rem;
+            font-weight: 700;
+            margin-bottom: 5px;
+            color: #fff;
+        }
+
+        .track-details .track-artist {
+            font-size: 0.95rem;
+            color: #b3b3b3;
+        }
+
+        /* Barra de Progresso */
+        .progress-container {
+            margin-bottom: 35px;
+            padding: 0 10px;
+        }
+
+        .progress-bar-background {
+            width: 100%;
+            height: 4px;
+            background-color: rgba(255, 255, 255, 0.2);
+            border-radius: 2px;
+            position: relative;
+        }
+
+        .progress-bar-current {
+            width: 0%;
+            height: 100%;
+            background-color: #246bfd;
+            border-radius: 2px;
+            position: absolute;
+            top: 0;
+            left: 0;
+        }
+
+        .progress-time {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.75rem;
+            color: #b3b3b3;
+            margin-top: 8px;
+        }
+
+        /* Área de Controle Centralizada (Play/Pause) */
+        .controls-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 50px;
+        }
+
+        .controls-container .btn-play-pause {
+            font-size: 4.5rem;
+            color: #fff;
+            cursor: pointer;
+            transition: transform 0.1s, color 0.2s;
+        }
+
+        .controls-container .btn-play-pause:active {
+            transform: scale(0.93);
+            color: #246bfd;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="intro-screen">
+        <div class="intro-content">
+            <img src="kevin.jpg" alt="MC Kevin" class="fade-image" id="intro-img">
+            
+            <div class="text-container" id="text-box">
+                <div class="love-text-wrapper">
+                    <p class="love-text">
+                        Pensei em várias formas de escrever isso. Você sabe que eu não sou bom com palavras e quase sempre repito as mesmas coisas, mas por você eu dou um jeito. Por você, eu penso e por você eu escrevo...<br><br>
+                        Eu sempre odiei escrever textos grandes e sempre odiei expressar meus sentimentos, e hoje estou aqui writing e até gostando de escrever sobre o que sinto pelo amor da minha vida.<br><br>
+                        Você me mudou de uma maneira que eu nunca imaginei que alguém seria capaz de me mudar. Estou me tornando uma pessoa melhor por sua causa.<br><br>
+                        Nunca imaginei que seríamos o que somos hoje. Nunca pensei que conheceria alguém do nada, viraria melhor amigo e depois me apaixonaria. Mas, como eu sempre deixei claro pra você, quem namorasse você teria sorte por namorar uma menina incrível, e graças a Deus eu estou tendo essa sorte.<br><br>
+                        Ainda quero realizar muitas coisas com você e ao seu lado. Ainda quero demonstrar o amor que você merece. Ainda quero te pedir em casamento em um lugar lindo, com uma paisagem linda, com uma vista linda. Quero que seja incrível, assim como você é.<br><br>
+                        Quero realizar todos os meus sonhos ao seu lado, e quero que você realize todos os seus ao meu lado também. Quero ser o cara pra quem você corre quando precisar, sabendo que eu vou estar aqui por você, sempre. Quando alguma coisa ruim acontecer, eu quero estar te apoiando. Mesmo quando ninguém estiver lá pra te apoiar, eu vou estar.<br><br>
+                        Quero ser o cara que tira uma risada sua nos momentos difíceis. Quero enxugar suas lágrimas e te ouvir quando você estiver mal. Quero cuidar de você quando estiver triste, doente ou com dor. Eu te amo, meu amor, e sempre vou te proteger e cuidar de você.<br><br>
+                        Quero construir uma família com você. Quero que você seja a mãe de um menininho incrível e de uma menininha incrível.<br><br>
+                        Mas também quero conhecer lugares incríveis com você. Quero conhecer o mundo sabendo que o meu mundo está do meu lado.<br><br>
+                        Também quero cozinhar ao seu lado, dar risadas, te irritar e te zoar. Quero que tenhamos momentos incríveis juntos. Quero que tenhamos a noite de filmes que tanto falamos, nem que seja pra, três minutos depois, você dormir porque é dorminhoca kkkk. Mas quero esses momentos ao seu lado. Quero ir aos eventos de carros com você.<br><br>
+                        Também quero que você seja a mulher que vai estar ao meu lado quando formos à igreja buscar Deus.<br><br>
+                        Um dia ainda teremos tudo, meu amor.<br><br>
+                        Mas ainda tenho medo. Medo de um dia, por besteira, a gente se afastar. Eu não quero que isso aconteça, porque você é o meu mundo.<br><br>
+                        Quero que seja você quem esteja lá quando disserem: “Pode beijar a noiva”.<br><br>
+                        Quero que seja você a mãe dos meus filhos. Quero que seja de você que eu fale quando nosso filho estiver gostando de alguém. Quero mostrar pra ele que é uma menina igual a você que ele tem que encontrar...<br><br>
+                        Uma menina incrível, fofa, que sempre demuestra o que sente, que não tem medo de demonstrar, que ama sem esconder. A melhor pessoa que alguém poderia conhecer.<br><br>
+                        Você é a pessoa em quem eu penso o tempo todo. Só penso em te ver, morar com você e casar com você.<br><br>
+                        Você é a pessoa que sempre me faz feliz quando eu estou mal. Só de falar com você, meu dia já fica melhor. Eu já fico feliz.<br><br>
+                        Eu te amo, meu amor. Eu te amo de coração e alma.<br><br>
+                        Só tenho a agradecer por tudo o que você já fez por mim, por todas as vezes que me ajudou, me aconselhou e nunca desistiu da nossa amizade. Nunca desistiu da gente e permitiu que nos apaixonássemos.<br><br>
+                        Também queria me desculpar por todas as vezes em que te machuquei com palavras e quis ir embora. Você teve vários motivos pra me deixar ir e nunca deixou. Você insistiu na gente. Me desculpa mesmo, princesa...<br><br>
+                        <strong>Eu te amo, meu amor 🤍</strong>
+                    </p>
+                </div>
+                <button class="btn-enter" onclick="openPlayer()">Abrir Música</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="spotify-player">
+        <div class="player-header">
+            <i class="fa-solid fa-chevron-down" onclick="backToText()"></i>
+            <span>Tocando<br><strong>"Cavalo de troia"</strong></span>
+            <div style="width: 20px;"></div>
+        </div>
+
+        <div class="album-wrapper">
+            <div class="album-cover"></div>
+        </div>
+
+        <div class="player-content-bottom">
+            <div class="track-info-container">
+                <div class="track-details">
+                    <div class="track-title">Cavalo de Tróia</div>
+                    <div class="track-artist">Mc Kevin, Djay W</div>
+                </div>
+            </div>
+
+            <div class="progress-container">
+                <div class="progress-bar-background">
+                    <div class="progress-bar-current" id="progress-bar"></div>
+                </div>
+                <div class="progress-time">
+                    <span id="current-time">0:00</span>
+                    <span id="total-time">2:42</span>
+                </div>
+            </div>
+
+            <div class="controls-container">
+                <i class="fa-solid fa-circle-play btn-play-pause" id="playBtn" onclick="togglePlay()"></i>
+            </div>
+        </div>
+    </div>
+
+    <audio id="background-audio" src="kevin.mp3"></audio>
+
+    <script>
+        const audio = document.getElementById('background-audio');
+        const playBtn = document.getElementById('playBtn');
+        const progressBar = document.getElementById('progress-bar');
+        const currentTimeTxt = document.getElementById('current-time');
+        const totalTimeTxt = document.getElementById('total-time');
+
+        // Fluxo automático da introdução
+        window.addEventListener('DOMContentLoaded', () => {
+            const img = document.getElementById('intro-img');
+            const textBox = document.getElementById('text-box');
+
+            setTimeout(() => {
+                img.style.opacity = '0';
+                
+                setTimeout(() => {
+                    img.style.display = 'none';
+                    textBox.style.display = 'flex';
+                    
+                    setTimeout(() => {
+                        textBox.style.opacity = '1';
+                    }, 50);
+                }, 1000);
+            }, 3000);
+        });
+
+        // Transição para avançar para a tela do Spotify
+        function openPlayer() {
+            const introScreen = document.getElementById('intro-screen');
+            const spotifyPlayer = document.getElementById('spotify-player');
+
+            introScreen.style.opacity = '0';
+            
+            setTimeout(() => {
+                introScreen.style.display = 'none';
+                spotifyPlayer.style.display = 'flex';
+                
+                setTimeout(() => {
+                    spotifyPlayer.style.opacity = '1';
+                }, 50);
+            }, 1000);
+        }
+
+        // Função da flechinha para voltar à tela do texto
+        function backToText() {
+            const introScreen = document.getElementById('intro-screen');
+            const spotifyPlayer = document.getElementById('spotify-player');
+            const textBox = document.getElementById('text-box');
+            const img = document.getElementById('intro-img');
+
+            if (!audio.paused) {
+                togglePlay();
+            }
+
+            spotifyPlayer.style.opacity = '0';
+            
+            setTimeout(() => {
+                spotifyPlayer.style.display = 'none';
+                img.style.display = 'none';
+                textBox.style.display = 'flex';
+                textBox.style.opacity = '1';
+                
+                introScreen.style.display = 'flex';
+                setTimeout(() => {
+                    introScreen.style.opacity = '1';
+                }, 50);
+            }, 1000);
+        }
+
+        // Função para dar Play e Pause
+        function togglePlay() {
+            if (audio.paused) {
+                audio.play();
+                playBtn.classList.remove('fa-circle-play');
+                playBtn.classList.add('fa-circle-pause');
+            } else {
+                audio.pause();
+                playBtn.classList.remove('fa-circle-pause');
+                playBtn.classList.add('fa-circle-play');
+            }
+        }
+
+        function formatTime(secs) {
+            const minutes = Math.floor(secs / 60);
+            const seconds = Math.floor(secs % 60);
+            return `${minutes}:${seconds < 10 ? '0' : ''}${seconds}`;
+        }
+
+        audio.addEventListener('timeupdate', () => {
+            if (audio.duration) {
+                const percentage = (audio.currentTime / audio.duration) * 100;
+                progressBar.style.width = `${percentage}%`;
+                currentTimeTxt.textContent = formatTime(audio.currentTime);
+                totalTimeTxt.textContent = formatTime(audio.duration);
+            }
+        });
+
+        audio.addEventListener('loadedmetadata', () => {
+            totalTimeTxt.textContent = formatTime(audio.duration);
+        });
+    </script>
+</body>
+</html>
